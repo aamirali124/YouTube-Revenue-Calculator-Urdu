@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>یوٹیوب آمدنی کیلکولیٹر</title>
+    <!-- Tailwind CSS from CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js from CDN for creating charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .result-card {
+            background: #eef2ff;
+        }
+        .result-text {
+            color: #4338ca;
+        }
+        /* Custom alert styles */
+        .custom-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+            text-align: center;
+        }
+        .custom-alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-2">یوٹیوب آمدنی جنریٹر 📊</h1>
+            <p class="text-lg text-gray-600">
+                اپنے ویوز کی بنیاد پر تخمینی یوٹیوب آمدنی کا حساب لگائیں۔
+            </p>
+        </header>
+
+        <!-- Main Calculator Section -->
+        <div class="card grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="space-y-6">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">آمدنی کا حساب لگائیں</h2>
+
+                <div>
+                    <label for="views" class="block text-gray-700 font-semibold mb-2">ویوز کی تعداد</label>
+                    <input type="number" id="views" placeholder="مثال: 100000" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-200">
+                </div>
+
+                <div>
+                    <label for="country" class="block text-gray-700 font-semibold mb-2">ملک منتخب کریں</label>
+                    <select id="country" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-200">
+                    </select>
+                </div>
+                
+                <button onclick="calculateRevenue()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    حساب لگائیں
+                </button>
+            </div>
+
+            <!-- Result Display Section -->
+            <div id="result" class="card result-card hidden transition-opacity duration-500 ease-in-out opacity-0">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">آمدنی کا نتیجہ</h3>
+                <div class="space-y-4">
+                    <p class="text-lg font-medium text-gray-700">
+                        تخمینی آمدنی <span class="text-lg font-bold result-text"></span>:
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 bg-white rounded-xl shadow-inner text-center">
+                            <p class="text-2xl font-bold text-green-600" id="revenueUSD"></p>
+                            <p class="text-sm text-gray-500">ڈالر میں (USD)</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-xl shadow-inner text-center">
+                            <p class="text-2xl font-bold text-yellow-600" id="revenuePKR"></p>
+                            <p class="text-sm text-gray-500">پاکستانی روپے میں (PKR)</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-xl shadow-inner text-center">
+                            <p class="text-2xl font-bold text-blue-600" id="revenueINR"></p>
+                            <p class="text-sm text-gray-500">ہندوستانی روپے میں (INR)</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="mt-6 text-sm text-gray-500 text-center">
+                    یہ کیلکولیٹر اوسط CPM کی بنیاد پر تخمینی آمدنی فراہم کرتا ہے۔ اصل کمائی مختلف ہو سکتی ہے۔
+                </p>
+            </div>
+        </div>
+
+        <!-- Comparison Chart Section -->
+        <div class="card space-y-6">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">آمدنی کا موازنہ</h2>
+            <p class="text-gray-600">دو ممالک کے درمیان آمدنی کا موازنہ کریں۔</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div>
+                    <label for="compare-country1" class="block text-gray-700 font-semibold mb-2">پہلا ملک</label>
+                    <select id="compare-country1" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-200"></select>
+                </div>
+                <div>
+                    <label for="compare-country2" class="block text-gray-700 font-semibold mb-2">دوسرا ملک</label>
+                    <select id="compare-country2" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-200"></select>
+                </div>
+            </div>
+            <div class="w-full">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top 10 Countries Section -->
+        <div class="card space-y-6">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">سب سے زیادہ کمانے والے 10 ممالک (اوسط CPM)</h2>
+            <ul id="topCountriesList" class="list-disc list-inside space-y-2"></ul>
+        </div>
+    </div>
+    
+    <!-- Custom Alert HTML -->
+    <div id="custom-alert-modal" class="hidden">
+      <div class="custom-alert-overlay"></div>
+      <div class="custom-alert">
+        <p id="custom-alert-message" class="text-lg font-medium text-gray-800 mb-4"></p>
+        <button onclick="hideCustomAlert()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-xl transition duration-300">OK</button>
+      </div>
+    </div>
+
+    <script>
+        // Custom alert functions to replace window.alert()
+        function showCustomAlert(message) {
+            document.getElementById('custom-alert-message').textContent = message;
+            document.getElementById('custom-alert-modal').classList.remove('hidden');
+        }
+
+        function hideCustomAlert() {
+            document.getElementById('custom-alert-modal').classList.add('hidden');
+        }
+
+        // Data for CPM and currency conversion
+        // Note: These values are averages and can vary.
+        const cpmData = {
+            "United States": 4.50,
+            "Pakistan": 0.40,
+            "India": 0.50,
+            "United Kingdom": 4.00,
+            "Germany": 3.50,
+            "Australia": 4.20,
+            "Canada": 3.80,
+            "South Korea": 1.50,
+            "Japan": 2.80,
+            "Brazil": 0.90,
+            "Saudi Arabia": 1.20,
+        };
+
+        const currencyRates = {
+            "PKR": 280, // Approximate rate
+            "INR": 83,  // Approximate rate
+        };
+
+        // Populate country dropdowns on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const countrySelect = document.getElementById('country');
+            const compareSelect1 = document.getElementById('compare-country1');
+            const compareSelect2 = document.getElementById('compare-country2');
+            
+            const sortedCountries = Object.keys(cpmData).sort();
+
+            sortedCountries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country;
+                option.textContent = country;
+                countrySelect.appendChild(option);
+
+                const option1 = document.createElement('option');
+                option1.value = country;
+                option1.textContent = country;
+                compareSelect1.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = country;
+                option2.textContent = country;
+                compareSelect2.appendChild(option2);
+            });
+
+            // Set default selections for comparison
+            compareSelect1.value = "United States";
+            compareSelect2.value = "Pakistan";
+            
+            // Set initial comparison chart
+            updateComparisonChart();
+
+            // Populate top countries list
+            populateTopCountriesList();
+        });
+
+        // Function to calculate and display revenue
+        function calculateRevenue() {
+            const viewsInput = document.getElementById('views').value;
+            const selectedCountry = document.getElementById('country').value;
+            const resultCard = document.getElementById('result');
+            const revenueUSD = document.getElementById('revenueUSD');
+            const revenuePKR = document.getElementById('revenuePKR');
+            const revenueINR = document.getElementById('revenueINR');
+
+            // Simple validation
+            if (!viewsInput || viewsInput <= 0 || !selectedCountry) {
+                showCustomAlert("براہ کرم ویوز کی درست تعداد اور ایک ملک درج کریں۔");
+                return;
+            }
+
+            const views = parseInt(viewsInput);
+            const cpm = cpmData[selectedCountry];
+
+            if (cpm) {
+                const revenueInUSD = (views / 1000) * cpm;
+                const revenueInPKR = revenueInUSD * currencyRates.PKR;
+                const revenueInINR = revenueInUSD * currencyRates.INR;
+
+                revenueUSD.textContent = `$${revenueInUSD.toFixed(2)}`;
+                revenuePKR.textContent = `Rs. ${revenueInPKR.toFixed(2)}`;
+                revenueINR.textContent = `₹${revenueInINR.toFixed(2)}`;
+
+                // Show the result card with a fade-in effect
+                resultCard.classList.remove('hidden');
+                setTimeout(() => resultCard.classList.remove('opacity-0'), 10);
+            } else {
+                showCustomAlert("منتخب ملک کے لئے CPM ڈیٹا دستیاب نہیں ہے۔");
+            }
+        }
+
+        // Chart.js instance for comparison
+        let myChart;
+
+        // Function to update the comparison chart
+        function updateComparisonChart() {
+            const country1 = document.getElementById('compare-country1').value;
+            const country2 = document.getElementById('compare-country2').value;
+            const viewsInput = document.getElementById('views').value || 100000; // Use 100,000 as default for comparison
+            const views = parseInt(viewsInput);
+
+            if (!cpmData[country1] || !cpmData[country2]) return;
+
+            const revenue1 = (views / 1000) * cpmData[country1];
+            const revenue2 = (views / 1000) * cpmData[country2];
+
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            
+            // If chart instance exists, destroy it before creating a new one
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [country1, country2],
+                    datasets: [{
+                        label: 'آمدنی (USD)',
+                        data: [revenue1.toFixed(2), revenue2.toFixed(2)],
+                        backgroundColor: [
+                            'rgba(79, 70, 229, 0.6)',
+                            'rgba(239, 68, 68, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(79, 70, 229, 1)',
+                            'rgba(239, 68, 68, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `آمدنی: $${context.parsed.y}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'تخمینی آمدنی (USD)',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Listen for changes in comparison dropdowns to update the chart
+        document.getElementById('compare-country1').addEventListener('change', updateComparisonChart);
+        document.getElementById('compare-country2').addEventListener('change', updateComparisonChart);
+        document.getElementById('views').addEventListener('input', updateComparisonChart);
+
+        // Function to populate the top countries list
+        function populateTopCountriesList() {
+            const listElement = document.getElementById('topCountriesList');
+            // Convert CPM data to an array of objects
+            const cpmArray = Object.entries(cpmData).map(([country, cpm]) => ({ country, cpm }));
+            // Sort in descending order of CPM
+            cpmArray.sort((a, b) => b.cpm - a.cpm);
+            // Take the top 10
+            const top10 = cpmArray.slice(0, 10);
+            
+            top10.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'text-gray-700 font-medium';
+                li.textContent = `${item.country}: $${item.cpm.toFixed(2)} / 1000 ویوز`;
+                listElement.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>
